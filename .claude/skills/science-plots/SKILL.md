@@ -31,6 +31,9 @@ description: Use when creating or editing any scientific figure (histograms, dis
   page, not the standalone plot.
 - Colors: use a colorblind-safe cycle for distinct series; reserve black/gray for
   references; log-y for steeply falling spectra.
+- Tick labels stay compact: offset scientific notation (`1e5`) instead of raw big
+  numbers like 800000 - `ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 3))`
+  on linear axes.
 
 ## Verification before committing (never skip)
 1. Run the script and LOOK at the output (render PDF -> PNG if needed).
