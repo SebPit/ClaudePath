@@ -36,8 +36,9 @@
 3. **Verify before claiming done.** Run the check (tests, a render, a recompute)
    and show its output; a result that goes into notes or a paper first passes
    the `red-team-result` skill.
-4. **Commit and push in small verified steps** via the `checkpoint` skill; use a
-   git worktree for parallel or experimental work.
+4. **Commit and push in small verified steps** via the `checkpoint` skill; start
+   parallel or experimental work in a worktree (`claude -w <name>`;
+   `.claude/rules/git-workflow.md`).
 5. **No credentials in tracked files or memory, ever.** Secrets live in
    untracked, gitignored files or environment variables; grep for them before
    committing anything under `.claude/memory/`.

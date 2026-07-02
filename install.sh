@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Instantiate ClaudePath into a project: copies .claude/ (never overwriting
-# existing files unless --force), creates CLAUDE.md and .pre-commit-config.yaml
-# from the templates if absent (--force overwrites CLAUDE.md and .claude/ files;
-# it never touches .pre-commit-config.yaml or your .gitignore beyond the block).
+# existing files unless --force), creates CLAUDE.md, .pre-commit-config.yaml
+# and .worktreeinclude from the templates if absent (--force overwrites
+# CLAUDE.md and .claude/ files; it never touches .pre-commit-config.yaml,
+# .worktreeinclude, or your .gitignore beyond the block).
 # Usage: ./install.sh [--force] /path/to/project
 set -euo pipefail
 
@@ -48,7 +49,15 @@ else
   echo "keep    .pre-commit-config.yaml (exists)"
 fi
 
-# 4. .gitignore block (idempotent).
+# 4. .worktreeinclude (gitignored files copied into new claude -w worktrees).
+if [ ! -e "$TARGET/.worktreeinclude" ]; then
+  cp "$SRC/.worktreeinclude.template" "$TARGET/.worktreeinclude"
+  echo "install .worktreeinclude"
+else
+  echo "keep    .worktreeinclude (exists)"
+fi
+
+# 5. .gitignore block (idempotent).
 if ! grep -q "ClaudePath gitignore block" "$TARGET/.gitignore" 2>/dev/null; then
   cat >>"$TARGET/.gitignore" <<'EOF'
 
@@ -62,7 +71,7 @@ if ! grep -q "ClaudePath gitignore block" "$TARGET/.gitignore" 2>/dev/null; then
 !.claude/agents/
 !.claude/hooks/
 !.claude/rules/
-!.claude/commands/
+# native worktrees (.claude/worktrees/) stay ignored via '.claude/*' above
 # secrets live in untracked files only (keep in sync with the Read deny list
 # in .claude/settings.json)
 secrets.py
@@ -87,5 +96,7 @@ Done. Next steps:
      Bash allow rule in .claude/settings.json AND the venv check in
      .claude/hooks/guard_project_python.sh.
   4. Optional cross-device memory: see .claude/memory/README.md for the symlink.
-  5. Delete anything that does not apply - unused instructions are context noise.
+  5. Parallel work: 'claude -w <topic>' gives an isolated worktree; edit
+     .worktreeinclude to control which gitignored files follow you into it.
+  6. Delete anything that does not apply - unused instructions are context noise.
 EOF

@@ -8,6 +8,7 @@
       "Bash(git show:*)",
       "Bash(git ls-files:*)",
       "Bash(git worktree list:*)",
+      "Bash(git worktree add:*)",
       "Bash(rg:*)",
       "Bash(black:*)",
       "Bash(ruff:*)",
@@ -17,7 +18,8 @@
       "Bash(bibtex:*)"
     ],
     "ask": [
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(git worktree remove:*)"
     ],
     "deny": [
       "Read(**/.env)",

@@ -22,8 +22,10 @@ committing (the copy overwrites repo files with the machine-local versions).
 After the symlink, memory edits are written here and committed/pushed with the
 repo. Conventions:
 
-- `MEMORY.md` is the index: one line per memory, < 200 lines (only the first 200
-  lines / 25 KB load each session). Detail goes in topic files.
+- `MEMORY.md` is the index: one line per memory. Hard cap 200 lines / 25 KB
+  (only that much auto-loads per session); prune at ~150 lines (the
+  `memory-prune` skill) so growth never hits the cliff. Detail goes in topic
+  files.
 - Topic files carry frontmatter (`name`, `description`, `metadata.type:
   user|feedback|project|reference`) and link related memories with `[[name]]`.
 - SECURITY: never write credentials here. Grep this folder for secrets before

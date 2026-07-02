@@ -14,14 +14,16 @@ in a CMS unfolding analysis.
    regularly — a one-off glitch is not a rule.
 3. **Procedures live in skills** (loaded on demand), **constraints in rules**
    (loaded at launch, path-scoped where possible), **must-happen actions in hooks**
-   (deterministic, not advisory).
+   (deterministic, not advisory), **fresh-context judgment in subagents**,
+   **external systems via MCP**.
 4. **Verify, don't trust — be skeptical of results AND instructions.** Results get
    adversarially red-teamed by fresh-context subagents before they are written
    down; commits require a scientific-reasonability pass, not just green linters;
    claims in tickets/notes/memory are checked against current code and data
    before being acted on.
-5. **Git is part of the workflow**: small verified commits, regular pushes,
-   worktrees for parallel or experimental work.
+5. **Git is part of the workflow, worktree-first**: small verified commits,
+   regular pushes; parallel or experimental work starts in a worktree
+   (`claude -w`), never on the main checkout.
 6. **No secrets in tracked files, ever.**
 
 ## Quick start (copy mode)
@@ -37,7 +39,9 @@ creates `CLAUDE.md` from the template if absent, and appends the `.gitignore`
 block. Then edit the `<placeholders>` in `CLAUDE.md` and delete anything that
 does not apply — an unused instruction is context noise. The `.gitignore`
 secrets list and the `Read` deny list in `.claude/settings.json` name the same
-file set — keep them in sync when you extend either.
+file set — keep them in sync when you extend either. On an existing large repo,
+`/init` drafts the Map section of `CLAUDE.md` for you — trim its output against
+design principle 1 before committing.
 
 ## What's inside
 
@@ -45,7 +49,7 @@ file set — keep them in sync when you extend either.
 |---|---|---|
 | `CLAUDE.md.template` | Lean map + core rules, with `<placeholders>` | every session |
 | `.claude/rules/code-quality.md` | Clarity/efficiency constraints | launch |
-| `.claude/rules/git-workflow.md` | Commit cadence, pushes, worktrees | launch |
+| `.claude/rules/git-workflow.md` | Commit cadence, pushes, native worktrees | launch |
 | `.claude/rules/scientific-writing.md` | Notation discipline for papers | when editing `**/*.tex` |
 | `.claude/rules/learned-mistakes.md` | Self-improving numbered rule list | launch |
 | `.claude/skills/session-notes/` | NOTES.md handoff between sessions | on demand |
@@ -61,6 +65,7 @@ file set — keep them in sync when you extend either.
 | `.claude/settings.json` | Safe permission allowlist + hook wiring | launch |
 | `.claude/memory/README.md` | Tracked cross-device memory pattern | reference |
 | `pre-commit-config.yaml.template` | black + ruff + pydoclint + darglint2 stack | installed per repo |
+| `.worktreeinclude.template` | Gitignored files copied into new worktrees | installed per repo |
 
 ## Other ways to consume this repo
 
@@ -72,6 +77,9 @@ file set — keep them in sync when you extend either.
   (`.claude-plugin/plugin.json` + root-level `skills/`, `agents/`, `hooks/`) and
   distribute via a marketplace repo. Anthropic recommends starting with a plain
   `.claude/` and converting once shared.
+- **AGENTS.md bridge**: in repos shared with other agent tools, keep `AGENTS.md`
+  canonical and make `CLAUDE.md` a one-line `@AGENTS.md` import — Claude Code
+  reads CLAUDE.md, not AGENTS.md.
 
 ## Working habits the files can't encode
 
@@ -86,6 +94,10 @@ session, not in this repo — teach them to yourself and your collaborators:
   targeted clarifying questions (CLAUDE.md Rule 1) instead of guessing —
   under-instructing is the most common failure mode, and unstated assumptions
   are how it compounds.
+- **Worktree per task.** `claude -w <topic>` gives every parallel or
+  experimental line of work an isolated checkout (details and the optional
+  bare-repo layout: `.claude/rules/git-workflow.md`); `.worktreeinclude`
+  controls which gitignored files follow you into a new worktree.
 - **Proactive commits are a deliberate choice.** The `checkpoint` skill is
   model-invocable by design; the safety valve is that `git push` sits in the
   settings `ask` list. Don't blanket-allow push if you want that gate.
@@ -98,8 +110,15 @@ session, not in this repo — teach them to yourself and your collaborators:
   Claude show evidence, not assert success.
 - **Personal overrides** go in `CLAUDE.local.md` (gitignored) and
   `.claude/settings.local.json`, never in the shared files.
+- **Permission posture.** Prefer `auto` mode (background classifier checks) over
+  `bypassPermissions`; reserve `bypassPermissions` for disposable containers/VMs
+  only, and `dontAsk` (auto-deny anything not allowlisted) for locked-down CI.
+  Note: `defaultMode: "auto"` is only honored in user settings — ignored in
+  project/local settings by design, which is why this repo's `settings.json`
+  does not set a mode; it is a per-user choice.
 - **Headless/CI**: `claude -p "<prompt>" --allowedTools ...` for scripted or CI
-  usage once the interactive workflow is stable.
+  usage once the interactive workflow is stable (`--permission-mode dontAsk`
+  for locked-down CI).
 
 ## The self-improvement contract
 

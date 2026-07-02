@@ -34,6 +34,8 @@ defend.
 ## 3. Commit + push
 - Stage the coherent unit only (no drive-by files); secrets scan anything under
   `.claude/memory/` or config files.
+- Substantial or multi-file diff: dispatch `diff-reviewer` (fresh context)
+  before committing; fix or consciously reject each finding.
 - Conventional message (`feat:`/`fix:`/`docs:`/`build:`) with the why in the body.
 - Commit, then PUSH immediately. On a shared/protected branch, branch first and
   open a PR instead.

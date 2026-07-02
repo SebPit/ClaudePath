@@ -1,0 +1,10 @@
+# .worktreeinclude (gitignore syntax): gitignored files matched here are COPIED
+# into each new worktree Claude creates (claude -w), so it runs out of the box.
+# Never list anything you would not want duplicated on disk per worktree.
+.env
+.env.*
+CLAUDE.local.md
+.claude/settings.local.json
+# Do NOT include venv/ - rebuild it per worktree; copying is slow and the
+# activation scripts bake in absolute paths.
+# secrets/    <- opt in deliberately: copying secret dirs multiplies exposure.

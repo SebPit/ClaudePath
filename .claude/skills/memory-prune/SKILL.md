@@ -6,8 +6,10 @@ description: Use when MEMORY.md exceeds ~150 lines, when a "Current state" entry
 # Memory prune: keep the always-loaded context current and lean
 
 Only the first 200 lines / 25 KB of `MEMORY.md` load each session, and every
-stale line in it costs attention. Memory is grow-AND-prune: capture eagerly,
-retire deliberately. Never delete without archiving.
+stale line in it costs attention. ~150 lines is the prune trigger; 200 lines /
+25 KB is the load limit - the gap is headroom so growth never silently truncates
+the index. Memory is grow-AND-prune: capture eagerly, retire deliberately.
+Never delete without archiving.
 
 ## The pass
 1. **Index (`MEMORY.md`)**: every line must earn its place TODAY. Completed or
@@ -25,7 +27,8 @@ retire deliberately. Never delete without archiving.
 4. **Session notes (`NOTES.md`)**: newest-first is the contract - verify the top
    entry describes the CURRENT state; mark finished entries DONE. Do not trim
    the notes file itself (it is on-demand, not always-loaded).
-5. **Verify before finishing**: index under 150 lines, no secrets
+5. **Verify before finishing**: index under ~150 lines (headroom below the
+   200-line / 25 KB auto-load limit), no secrets
    (`grep -ri "password\|token\|secret" .claude/memory/` - redactions only),
    every index link resolves, and nothing was deleted that is not in an archive
    file. Commit the prune via `checkpoint` with a message listing what was
