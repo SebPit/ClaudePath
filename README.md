@@ -35,8 +35,10 @@ git clone https://github.com/SebPit/ClaudePath.git
 
 The installer copies `.claude/` (never overwriting existing files; `--force`
 overwrites `.claude/` files and `CLAUDE.md` with the current template versions),
-creates `CLAUDE.md` from the template if absent, and appends the `.gitignore`
-block. Then edit the `<placeholders>` in `CLAUDE.md`, delete anything that
+creates `CLAUDE.md` from the template if absent, appends the `.gitignore`
+block, and sets up auto memory to live in the tracked `.claude/memory/`
+(`autoMemoryDirectory` in machine-local `settings.local.json` — re-run the
+installer on each new machine). Then edit the `<placeholders>` in `CLAUDE.md`, delete anything that
 does not apply — an unused instruction is context noise — and commit and push
 the setup (`git add .claude CLAUDE.md .gitignore .pre-commit-config.yaml
 .worktreeinclude`): the shared `.claude/` only syncs between your devices once

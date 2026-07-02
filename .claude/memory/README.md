@@ -2,8 +2,10 @@
 
 Claude Code's auto memory lives at a machine-local path by default
 (`~/.claude/projects/<project>/memory/`; not shared across machines). To make
-it survive across machines, point it at this tracked folder instead: on each
-machine, set in `.claude/settings.local.json` (machine-local, gitignored):
+it survive across machines, point it at this tracked folder instead.
+`install.sh` does this for you (re-run it on each new machine; it also
+migrates any memory the machine already has). By hand: on each machine, set
+in `.claude/settings.local.json` (machine-local, gitignored):
 
 ```json
 { "autoMemoryDirectory": "/absolute/path/to/repo/.claude/memory" }
@@ -27,7 +29,7 @@ is derived from `$(pwd)`, and a worktree checkout can be auto-removed, leaving
 the symlink dangling:
 
 ```bash
-SLUG=$(pwd | sed 's#/#-#g')
+SLUG=$(pwd | sed 's#[^A-Za-z0-9-]#-#g')   # ALL non-alphanumerics become '-'
 M=~/.claude/projects/"$SLUG"/memory
 [ -d "$M" ] && [ ! -L "$M" ] && mv "$M" "$M.pre-symlink.bak"   # keep a backup
 mkdir -p ~/.claude/projects/"$SLUG" && ln -sfn "$(pwd)/.claude/memory" "$M"

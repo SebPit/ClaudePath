@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Instantiate ClaudePath into a project: copies .claude/ (never overwriting
 # existing files unless --force), creates CLAUDE.md, .pre-commit-config.yaml
-# and .worktreeinclude from the templates if absent (--force overwrites
-# CLAUDE.md and .claude/ files; it never touches .pre-commit-config.yaml,
-# .worktreeinclude, or your .gitignore beyond the block).
+# and .worktreeinclude from the templates if absent, and sets up auto memory
+# for this machine (.claude/settings.local.json; re-run on each new machine).
+# --force overwrites CLAUDE.md and .claude/ files; it never touches
+# .pre-commit-config.yaml, .worktreeinclude, settings.local.json, or your
+# .gitignore beyond the block.
 # Usage: ./install.sh [--force] /path/to/project
 set -euo pipefail
 
@@ -21,7 +23,10 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 
 # 1. Copy .claude/ (with --force: overwrite; else never clobber).
 mkdir -p "$TARGET/.claude"
-(cd "$SRC/.claude" && find . -type f) | while IFS= read -r f; do
+# Never ship machine-local settings or the source checkout's own memory
+# content (only the memory README is distributable).
+(cd "$SRC/.claude" && find . -type f ! -name settings.local.json \
+    \( ! -path "./memory/*" -o -name README.md \)) | while IFS= read -r f; do
   dest="$TARGET/.claude/$f"
   if [ -e "$dest" ] && [ "$FORCE" -eq 0 ]; then
     echo "keep    .claude/${f#./} (exists; --force to overwrite)"
@@ -57,7 +62,40 @@ else
   echo "keep    .worktreeinclude (exists)"
 fi
 
-# 5. .gitignore block (idempotent).
+# 5. Set up auto memory: point it at the tracked .claude/memory so it syncs
+#    with the repo. Machine-local absolute path -> settings.local.json
+#    (gitignored); takes effect after the workspace trust dialog.
+ABS_TARGET="$(cd "$TARGET" && pwd)"
+LOCAL_SETTINGS="$TARGET/.claude/settings.local.json"
+MEM_NOTE="Auto memory is set up (machine-local settings.local.json; active after you
+accept the workspace trust dialog - re-run this installer on each new machine)."
+if [ ! -e "$LOCAL_SETTINGS" ]; then
+  printf '{\n  "autoMemoryDirectory": "%s/.claude/memory"\n}\n' "$ABS_TARGET" >"$LOCAL_SETTINGS"
+  echo "install .claude/settings.local.json (autoMemoryDirectory -> .claude/memory)"
+elif grep -q autoMemoryDirectory "$LOCAL_SETTINGS"; then
+  echo "keep    .claude/settings.local.json (autoMemoryDirectory present)"
+else
+  echo "keep    .claude/settings.local.json (exists without autoMemoryDirectory)"
+  MEM_NOTE="Auto memory NOT set up: .claude/settings.local.json exists without
+autoMemoryDirectory - add it yourself (see .claude/memory/README.md)."
+fi
+
+# 5b. Migrate memory this machine already has at the default location (copy
+#     file-by-file, never overwrite repo files, never delete the original).
+SLUG="$(printf '%s' "$ABS_TARGET" | sed 's#[^A-Za-z0-9-]#-#g')"
+DEFAULT_MEM="$HOME/.claude/projects/$SLUG/memory"
+if [ -d "$DEFAULT_MEM" ] && [ ! -L "$DEFAULT_MEM" ]; then
+  (cd "$DEFAULT_MEM" && find . -type f) | while IFS= read -r f; do
+    dest="$TARGET/.claude/memory/${f#./}"
+    if [ ! -e "$dest" ]; then
+      mkdir -p "$(dirname "$dest")"
+      cp "$DEFAULT_MEM/$f" "$dest"
+      echo "migrate .claude/memory/${f#./} (from machine-local memory; review before committing)"
+    fi
+  done
+fi
+
+# 6. .gitignore block (idempotent).
 if ! grep -q "ClaudePath gitignore block" "$TARGET/.gitignore" 2>/dev/null; then
   cat >>"$TARGET/.gitignore" <<'EOF'
 
@@ -91,7 +129,7 @@ fi
 
 cat <<'EOF'
 
-Done. Next steps:
+Done. Remaining manual steps:
   1. Edit the <placeholders> in CLAUDE.md (map, canonical commands) and delete
      anything that does not apply - unused instructions are context noise.
   2. Commit the setup - it only syncs between your devices once it is pushed:
@@ -101,8 +139,9 @@ Done. Next steps:
   4. If your interpreter is not ./venv/bin/python (conda/uv/poetry), update the
      Bash allow rule in .claude/settings.json AND the venv check in
      .claude/hooks/guard_project_python.sh.
-  5. Optional cross-device memory: see .claude/memory/README.md
-     (autoMemoryDirectory in settings.local.json).
-  6. Parallel work: 'claude -w <topic>' gives an isolated worktree; edit
-     .worktreeinclude to control which gitignored files follow you into it.
+EOF
+echo "$MEM_NOTE"
+cat <<'EOF'
+Parallel work: 'claude -w <topic>'; .worktreeinclude controls which gitignored
+files follow you into a worktree.
 EOF
