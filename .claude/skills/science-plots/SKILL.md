@@ -13,6 +13,10 @@ description: Use when creating or editing any scientific figure (histograms, dis
 - ONE observable per figure; grids are assembled at the LaTeX level (3x3 etc.),
   not inside matplotlib. Histograms are step LINES (never filled bars) over a
   shaded reference where one exists.
+- Deliverable format: ONE multipage PDF per plot family (`PdfPages`), one figure
+  per page; LaTeX pulls single pages via `\includegraphics[page=N]`. Do not ship
+  PNGs - render temporary ones only to inspect your own output - and remove
+  superseded plot files when regenerating.
 - When comparing to a reference (truth, data, baseline), add a lower panel with
   the ratio or relative deviation (3:1 height ratio, hspace=0, shared x, dashed
   guide at 0 or 1). Style reference: heidelberg-hepml (e.g. lorentz-frames
