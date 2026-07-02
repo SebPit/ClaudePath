@@ -67,6 +67,27 @@ apply — an unused instruction is context noise.
   distribute via a marketplace repo. Anthropic recommends starting with a plain
   `.claude/` and converting once shared.
 
+## Working habits the files can't encode
+
+Anthropic's recommended workflow patterns that live in how you drive the
+session, not in this repo — teach them to yourself and your collaborators:
+
+- **Explore → Plan → Implement → Commit.** Use plan mode for anything you could
+  not describe as a one-sentence diff; approve or refine the plan before code
+  changes. For big features: have Claude interview you, write a SPEC.md, then
+  execute in a FRESH session.
+- **Keep context clean.** `/clear` between unrelated tasks. After two failed
+  corrections, restart with a better prompt instead of correcting a third time —
+  a clean session with a better prompt beats a long session with accumulated
+  corrections.
+- **Verification ladder.** In-prompt check → deterministic hook gate →
+  fresh-context reviewer subagent (`diff-reviewer`, `result-verifier`). Have
+  Claude show evidence, not assert success.
+- **Personal overrides** go in `CLAUDE.local.md` (gitignored) and
+  `.claude/settings.local.json`, never in the shared files.
+- **Headless/CI**: `claude -p "<prompt>" --allowedTools ...` for scripted or CI
+  usage once the interactive workflow is stable.
+
 ## The self-improvement contract
 
 After any correction or conceptual mistake: append an actionable rule to

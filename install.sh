@@ -55,6 +55,10 @@ if ! grep -q "ClaudePath gitignore block" "$TARGET/.gitignore" 2>/dev/null; then
 # secrets live in untracked files only
 secrets.py
 *_secrets.py
+.env
+.env.*
+# personal, per-machine overrides
+CLAUDE.local.md
 EOF
   echo "append  .gitignore block"
 else
