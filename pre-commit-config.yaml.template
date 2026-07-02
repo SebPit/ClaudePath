@@ -1,0 +1,37 @@
+# Pre-commit hooks for scientific Python repos (copy to .pre-commit-config.yaml).
+# Install once per clone:  pip install pre-commit && pre-commit install
+# Docstring style is Google everywhere (ruff pydocstyle convention + darglint2 -s google).
+repos:
+  # Format Python code consistently.
+  - repo: https://github.com/psf/black
+    rev: 25.9.0
+    hooks:
+      - id: black
+
+  # Lint and auto-fix, including docstring style checks.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.1
+    hooks:
+      - id: ruff
+        args: [--fix]
+
+  # Docstring signature/section validation.
+  - repo: local
+    hooks:
+      - id: pydoclint
+        name: pydoclint
+        entry: pydoclint
+        language: python
+        types: [python]
+        additional_dependencies: ["pydoclint"]
+        # Add legacy files that predate the hooks to this regex instead of fixing
+        # them wholesale; new files must pass.
+        # exclude: "^legacy_module\\.py$"
+      - id: darglint2
+        name: darglint2
+        entry: darglint2
+        language: python
+        types: [python]
+        args: [-s, google, -z, full]
+        additional_dependencies: ["darglint2"]
+        # exclude: "^legacy_module\\.py$"

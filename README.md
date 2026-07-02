@@ -1,0 +1,76 @@
+# ClaudePath
+
+A reusable `.claude/` setup for scientific (HEP/ML) research repositories.
+Grounded in [Anthropic's Claude Code best practices](https://code.claude.com/docs/en/best-practices)
+and D. Schiller, *Agentification — Agents, Done Right* (AIPHY Summer School,
+Heidelberg 2026), and battle-tested in a CMS unfolding analysis.
+
+## Design principles
+
+1. **CLAUDE.md is a lean map, not a manual** (< 200 lines, ideally < 60). Per-line
+   test: *would removing this cause Claude to make mistakes?*
+2. **One rule per mistake, self-improving.** Every conceptual mistake Claude makes
+   becomes a numbered rule in `.claude/rules/learned-mistakes.md`. Prune and merge
+   regularly — a one-off glitch is not a rule.
+3. **Procedures live in skills** (loaded on demand), **constraints in rules**
+   (loaded at launch, path-scoped where possible), **must-happen actions in hooks**
+   (deterministic, not advisory).
+4. **Verify, don't trust — be skeptical of results AND instructions.** Results get
+   adversarially red-teamed by fresh-context subagents before they are written
+   down; commits require a scientific-reasonability pass, not just green linters;
+   claims in tickets/notes/memory are checked against current code and data
+   before being acted on.
+5. **Git is part of the workflow**: small verified commits, regular pushes,
+   worktrees for parallel or experimental work.
+6. **No secrets in tracked files, ever.**
+
+## Quick start (copy mode)
+
+```bash
+git clone https://github.com/SebPit/ClaudePath.git
+./ClaudePath/install.sh /path/to/your/project
+```
+
+The installer copies `.claude/` (never overwriting existing files), creates
+`CLAUDE.md` from the template if absent, and appends the `.gitignore` block.
+Then edit the `<placeholders>` in `CLAUDE.md` and delete anything that does not
+apply — an unused instruction is context noise.
+
+## What's inside
+
+| Path | What | When it loads |
+|---|---|---|
+| `CLAUDE.md.template` | Lean map + core rules, with `<placeholders>` | every session |
+| `.claude/rules/code-quality.md` | Clarity/efficiency constraints | launch |
+| `.claude/rules/git-workflow.md` | Commit cadence, pushes, worktrees | launch |
+| `.claude/rules/scientific-writing.md` | Notation discipline for papers | when editing `**/*.tex` |
+| `.claude/rules/learned-mistakes.md` | Self-improving numbered rule list | launch |
+| `.claude/skills/session-notes/` | NOTES.md handoff between sessions | on demand |
+| `.claude/skills/science-plots/` | Publication plotting conventions | on demand |
+| `.claude/skills/red-team-result/` | Adversarial verification of results | on demand |
+| `.claude/skills/checkpoint/` | Verify → reasonability check → commit → push | on demand |
+| `.claude/agents/result-verifier.md` | Skeptical scientific reviewer persona | delegated |
+| `.claude/agents/diff-reviewer.md` | Fresh-context diff review before merge | delegated |
+| `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists | every Bash call |
+| `.claude/settings.json` | Safe permission allowlist + hook wiring | launch |
+| `.claude/memory/README.md` | Tracked cross-device memory pattern | reference |
+| `pre-commit-config.yaml.template` | black + ruff + pydoclint + darglint2 stack | installed per repo |
+
+## Other ways to consume this repo
+
+- **Symlink the rules** (documented by Anthropic): keep one clone and
+  `ln -s /path/to/ClaudePath/.claude/rules .claude/rules/shared` in each project.
+- **User-level defaults**: copy pieces into `~/.claude/` (CLAUDE.md, rules/,
+  skills/, agents/) to apply on every project on the machine.
+- **Plugin**: when this stabilizes for a team, convert to a Claude Code plugin
+  (`.claude-plugin/plugin.json` + root-level `skills/`, `agents/`, `hooks/`) and
+  distribute via a marketplace repo. Anthropic recommends starting with a plain
+  `.claude/` and converting once shared.
+
+## The self-improvement contract
+
+After any correction or conceptual mistake: append an actionable rule to
+`.claude/rules/learned-mistakes.md` (numbered, phrased as the correct
+understanding, not a war story). When the list grows past ~25 entries, merge
+duplicates and retire rules the model reliably follows unprompted. Keep
+CLAUDE.md itself stable and short.

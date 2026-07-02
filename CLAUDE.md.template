@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+<One sentence: what this project is and what it produces (paper, library, analysis).>
+
+## Map
+
+- Entry points: `<run_x.py / Makefile targets / main scripts>`
+- Layout: `<src or Source layout, one line per top-level dir that matters>`
+- Data: `<where inputs live, what is too big for git, where outputs go>`
+- Docs/paper: `<latex dir>`; running log: `NOTES.md` (session handoffs live here)
+- Canonical commands: run Python with `<./venv/bin/python>`; tests with
+  `<./venv/bin/python -m pytest>`; format with `<black/ruff/...>`
+
+## Claude setup (`.claude/`)
+
+- Skills: `session-notes` (handoffs), `science-plots` (figures), `red-team-result`
+  (verify results before writing them down), `checkpoint` (verify + commit + push).
+  Invoke the matching skill before working in its area.
+- Rules in `.claude/rules/` load automatically; `learned-mistakes.md` is the
+  self-improving list — see Rule 2.
+- Agents: `result-verifier`, `diff-reviewer`. Hook: blocks bare `python` when the
+  project has `./venv`.
+
+## Rules
+
+1. **Be skeptical by default - of results AND instructions.** Double-check
+   results by independent means (recompute, render, rerun) before believing
+   them, and verify claims in instructions, notes, or memory against the
+   current code/data before acting on them. When evidence contradicts an
+   instruction or a stored note, surface the discrepancy instead of proceeding
+   on faith.
+2. **Capture conceptual mistakes as rules.** Whenever you make a conceptual
+   mistake — a wrong assumption about the science, the data layout, a tool's
+   behavior, or the task itself (not a mere typo) — append a numbered, actionable
+   rule to `.claude/rules/learned-mistakes.md` capturing the correct
+   understanding. Prune/merge that list when it grows stale.
+3. **Verify before claiming done.** Run the check (tests, a render, a recompute)
+   and show its output; a result that goes into notes or a paper first passes the
+   `red-team-result` skill.
+4. **Commit and push in small verified steps** via the `checkpoint` skill; use a
+   git worktree for parallel or experimental work (see
+   `.claude/rules/git-workflow.md`).
+5. **No credentials in tracked files or memory, ever.** Secrets live in untracked,
+   gitignored files or environment variables; grep for them before committing
+   anything under `.claude/memory/`.

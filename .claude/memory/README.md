@@ -1,0 +1,23 @@
+# Project memory (Claude Code) - cross-device pattern
+
+Claude Code's auto memory lives at a machine-local path
+(`~/.claude/projects/<slug>/memory/`, slug = absolute repo path with `/` -> `-`).
+To make it survive across machines, track this folder in the repo and symlink the
+machine-local path onto it:
+
+```bash
+SLUG=$(pwd | sed 's#/#-#g')
+mkdir -p ~/.claude/projects
+ln -sfn "$(pwd)/.claude/memory" ~/.claude/projects/"$SLUG"/memory
+```
+
+After the symlink, memory edits are written here and committed/pushed with the
+repo. Conventions:
+
+- `MEMORY.md` is the index: one line per memory, < 200 lines (only the first 200
+  lines / 25 KB load each session). Detail goes in topic files.
+- Topic files carry frontmatter (`name`, `description`, `metadata.type:
+  user|feedback|project|reference`) and link related memories with `[[name]]`.
+- SECURITY: never write credentials here. Grep this folder for secrets before
+  every commit that touches it; redact with `<REDACTED-...>` placeholders and
+  keep live secrets in untracked, gitignored files.
