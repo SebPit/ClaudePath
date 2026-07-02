@@ -71,6 +71,8 @@ if ! grep -q "ClaudePath gitignore block" "$TARGET/.gitignore" 2>/dev/null; then
 !.claude/agents/
 !.claude/hooks/
 !.claude/rules/
+!.claude/commands/
+!.claude/CLAUDE.md
 # native worktrees (.claude/worktrees/) stay ignored via '.claude/*' above
 # secrets live in untracked files only (keep in sync with the Read deny list
 # in .claude/settings.json)
@@ -90,13 +92,17 @@ fi
 cat <<'EOF'
 
 Done. Next steps:
-  1. Edit the <placeholders> in CLAUDE.md (map, canonical commands).
-  2. pip install pre-commit && pre-commit install    (in the project venv)
-  3. If your interpreter is not ./venv/bin/python (conda/uv/poetry), update the
+  1. Edit the <placeholders> in CLAUDE.md (map, canonical commands) and delete
+     anything that does not apply - unused instructions are context noise.
+  2. Commit the setup - it only syncs between your devices once it is pushed:
+     git add .claude CLAUDE.md .gitignore .pre-commit-config.yaml .worktreeinclude
+     git commit -m 'build: add Claude Code setup' && git push
+  3. pip install pre-commit && pre-commit install    (in the project venv)
+  4. If your interpreter is not ./venv/bin/python (conda/uv/poetry), update the
      Bash allow rule in .claude/settings.json AND the venv check in
      .claude/hooks/guard_project_python.sh.
-  4. Optional cross-device memory: see .claude/memory/README.md for the symlink.
-  5. Parallel work: 'claude -w <topic>' gives an isolated worktree; edit
+  5. Optional cross-device memory: see .claude/memory/README.md
+     (autoMemoryDirectory in settings.local.json).
+  6. Parallel work: 'claude -w <topic>' gives an isolated worktree; edit
      .worktreeinclude to control which gitignored files follow you into it.
-  6. Delete anything that does not apply - unused instructions are context noise.
 EOF

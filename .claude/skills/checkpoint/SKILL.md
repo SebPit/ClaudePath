@@ -5,18 +5,11 @@ description: Use when a unit of work is complete and verified - runs the quality
 
 # Checkpoint: verify -> reasonability -> commit -> push
 
-Small, verified, pushed commits are the unit of progress. Run this whenever a
-coherent piece of work is done - not once a day.
-
-Design note: this template deliberately opts into PROACTIVE commits (this skill
-is model-invocable). The safety valve is the permission gate: `git push` sits in
-the settings `ask` list so every push is user-confirmed. Do not blanket-allow
-`git push` if you want to keep that gate.
-
 ## 1. Quality gates
 - Format/lint: `pre-commit run --files <changed...>` if configured (black, ruff,
   pydoclint, darglint2), else the project's formatter directly.
-- Tests: run the project's test command for anything touching library code.
+- Tests: run the project's test command for anything touching library code; if
+  no existing test exercises the changed code, write one before committing.
 - LaTeX: if .tex changed, recompile and grep the log for undefined/multiply
   defined; the recompiled PDF is part of the commit.
 

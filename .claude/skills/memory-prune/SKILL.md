@@ -1,6 +1,6 @@
 ---
 name: memory-prune
-description: Use when MEMORY.md exceeds ~150 lines, when a "Current state" entry is more than a month old, or roughly monthly - grow-and-prune pass over memory and notes so old context does not clog what loads every session.
+description: Use when MEMORY.md exceeds ~150 lines, when a "Current state" entry is more than a month old, or roughly monthly - grow-and-prune pass over memory, notes, CLAUDE.md, and rules so old context does not clog what loads every session.
 ---
 
 # Memory prune: keep the always-loaded context current and lean
@@ -24,10 +24,14 @@ Never delete without archiving.
    CLAUDE.md / learned-mistakes rule AND the behavior is reliably followed,
    shrink the memory to a one-line pointer at the rule. The rule is the durable
    home; memory is the staging area.
-4. **Session notes (`NOTES.md`)**: newest-first is the contract - verify the top
+4. **CLAUDE.md and rules**: review CLAUDE.md and the non-learned-mistakes files
+   in `.claude/rules/` for outdated, conflicting, or reliably-followed-unprompted
+   lines; delete them, demote procedures to skills, or path-scope them -
+   per-line test: would removing this cause Claude to make mistakes?
+5. **Session notes (`NOTES.md`)**: newest-first is the contract - verify the top
    entry describes the CURRENT state; mark finished entries DONE. Do not trim
    the notes file itself (it is on-demand, not always-loaded).
-5. **Verify before finishing**: index under ~150 lines (headroom below the
+6. **Verify before finishing**: index under ~150 lines (headroom below the
    200-line / 25 KB auto-load limit), no secrets
    (`grep -ri "password\|token\|secret" .claude/memory/` - redactions only),
    every index link resolves, and nothing was deleted that is not in an archive

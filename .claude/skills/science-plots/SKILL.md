@@ -20,9 +20,9 @@ description: Use when creating or editing any scientific figure (histograms, dis
   `mod(x + pi, 2pi) - pi` and histogrammed on fixed full-range edges - never
   data-percentile edges that cut through a boundary peak (unwrapped model output
   silently loses mass past the edge and fakes an outer-bin deficit).
-- Keep one reusable plotting function in the project's plotting module (e.g.
-  `Source/Util/plot.py`) and call it from thin scripts; do not re-implement the
-  figure per script.
+- Keep one reusable plotting function in the project's plotting module (see the
+  CLAUDE.md Map for where it lives) and call it from thin scripts; do not
+  re-implement the figure per script.
 - Deliverables for LaTeX pipelines: ONE multipage PDF per plot family
   (`PdfPages`), one figure per page; LaTeX pulls single pages via
   `\includegraphics[page=N]`. Do not ship PNGs - render temporary ones only to

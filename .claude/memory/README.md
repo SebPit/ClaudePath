@@ -1,25 +1,39 @@
 # Project memory (Claude Code) - cross-device pattern
 
-Claude Code's auto memory lives at a machine-local path
-(`~/.claude/projects/<slug>/memory/`, slug = absolute repo path with `/` -> `-`,
-so it STARTS with a dash, e.g. `-home-you-Programming-myrepo`). To make it
-survive across machines, track this folder in the repo and symlink the
-machine-local path onto it:
+Claude Code's auto memory lives at a machine-local path by default
+(`~/.claude/projects/<project>/memory/`; not shared across machines). To make
+it survive across machines, point it at this tracked folder instead: on each
+machine, set in `.claude/settings.local.json` (machine-local, gitignored):
+
+```json
+{ "autoMemoryDirectory": "/absolute/path/to/repo/.claude/memory" }
+```
+
+The value must be an absolute path (or start with `~/`) - which is why it
+cannot go in the shared settings.json - and takes effect after you accept the
+workspace trust dialog. If the machine already has real memory at the default
+path, migrate it first and review what you are about to commit:
+
+```bash
+cp -a ~/.claude/projects/<project>/memory/. .claude/memory/
+git diff .claude/memory    # the copy overwrites repo files with local versions
+```
+
+Legacy fallback (Claude Code versions without `autoMemoryDirectory`): run the
+migrate `cp` above first, then symlink the machine-local path onto this
+folder. Run it from the MAIN checkout root,
+never from a subdirectory or a `.claude/worktrees/` checkout - the slug below
+is derived from `$(pwd)`, and a worktree checkout can be auto-removed, leaving
+the symlink dangling:
 
 ```bash
 SLUG=$(pwd | sed 's#/#-#g')
-mkdir -p ~/.claude/projects/"$SLUG"
 M=~/.claude/projects/"$SLUG"/memory
-if [ -d "$M" ] && [ ! -L "$M" ]; then     # machine already has real memory:
-  cp -a "$M"/. .claude/memory/            #   migrate it into the repo copy
-  mv "$M" "$M.pre-symlink.bak"            #   keep a backup, never delete
-fi
-ln -sfn "$(pwd)/.claude/memory" "$M"
+[ -d "$M" ] && [ ! -L "$M" ] && mv "$M" "$M.pre-symlink.bak"   # keep a backup
+mkdir -p ~/.claude/projects/"$SLUG" && ln -sfn "$(pwd)/.claude/memory" "$M"
 ```
 
-After migrating an existing memory, review `git diff .claude/memory` before
-committing (the copy overwrites repo files with the machine-local versions).
-After the symlink, memory edits are written here and committed/pushed with the
+With either setup, memory edits land here and are committed/pushed with the
 repo. Conventions:
 
 - `MEMORY.md` is the index: one line per memory. Hard cap 200 lines / 25 KB

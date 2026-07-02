@@ -7,19 +7,16 @@
 - Entry points: `<run_x.py / Makefile targets / main scripts>`
 - Layout: `<src or Source layout, one line per top-level dir that matters>`
 - Data: `<where inputs live, what is too big for git, where outputs go>`
+- Environment: `<required env vars / setup scripts (source setup.sh, grid
+  proxy, CUDA module) and non-obvious gotchas>`
 - Docs/paper: `<latex dir>`; running log: `NOTES.md` (session handoffs live here)
 - Canonical commands: run Python with `<./venv/bin/python>`; tests with
   `<./venv/bin/python -m pytest>`; format with `<black/ruff/...>`
 
 ## Claude setup (`.claude/`)
 
-- Invoke the matching skill BEFORE working in its area: `session-notes`
-  (handoffs), `science-plots` (figures), `red-team-result` (verify results
-  before writing them down), `checkpoint` (verify + commit + push).
-- `.claude/rules/learned-mistakes.md` holds the self-improving rule list and
-  its contract - see Rule 2.
-- Housekeeping: run `memory-prune` when the memory index grows stale; the user
-  runs `/usage-review` periodically for prompting-habit coaching.
+- Invoke the matching skill proactively, BEFORE working in its area (the skill
+  descriptions state their triggers).
 
 ## Rules
 

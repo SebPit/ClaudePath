@@ -17,3 +17,10 @@ paths: ["**/*.py", "**/*.ipynb"]
   for new code.
 - Public functions get type annotations and Google-style docstrings with Args/
   Returns; module docstrings state what and why, plus a usage line for scripts.
+- Bug fixes start from a failing test that reproduces the issue; new or changed
+  numerical library functions get a fast pytest regression test (tiny fixed
+  input, fixed seed, exact expected numbers). If `tests/` does not exist yet,
+  create it - "no test suite" does not satisfy the checkpoint test gate.
+- Notebooks: strip outputs before commit (nbstripout hook); restart-and-run-all
+  before citing a notebook's results; promote reusable logic to a module
+  instead of copy-pasting between notebooks.

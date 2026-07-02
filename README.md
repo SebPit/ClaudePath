@@ -36,8 +36,11 @@ git clone https://github.com/SebPit/ClaudePath.git
 The installer copies `.claude/` (never overwriting existing files; `--force`
 overwrites `.claude/` files and `CLAUDE.md` with the current template versions),
 creates `CLAUDE.md` from the template if absent, and appends the `.gitignore`
-block. Then edit the `<placeholders>` in `CLAUDE.md` and delete anything that
-does not apply — an unused instruction is context noise. The `.gitignore`
+block. Then edit the `<placeholders>` in `CLAUDE.md`, delete anything that
+does not apply — an unused instruction is context noise — and commit and push
+the setup (`git add .claude CLAUDE.md .gitignore .pre-commit-config.yaml
+.worktreeinclude`): the shared `.claude/` only syncs between your devices once
+it is on the remote. The `.gitignore`
 secrets list and the `Read` deny list in `.claude/settings.json` name the same
 file set — keep them in sync when you extend either. On an existing large repo,
 `/init` drafts the Map section of `CLAUDE.md` for you — trim its output against
@@ -49,7 +52,7 @@ design principle 1 before committing.
 |---|---|---|
 | `CLAUDE.md.template` | Lean map + core rules, with `<placeholders>` | every session |
 | `.claude/rules/code-quality.md` | Clarity/efficiency constraints | launch |
-| `.claude/rules/git-workflow.md` | Commit cadence, pushes, native worktrees | launch |
+| `.claude/rules/git-workflow.md` | Commit/push cadence, worktree-first constraints | launch |
 | `.claude/rules/scientific-writing.md` | Notation discipline for papers | when editing `**/*.tex` |
 | `.claude/rules/learned-mistakes.md` | Self-improving numbered rule list | launch |
 | `.claude/skills/session-notes/` | NOTES.md handoff between sessions | on demand |
@@ -95,9 +98,7 @@ session, not in this repo — teach them to yourself and your collaborators:
   under-instructing is the most common failure mode, and unstated assumptions
   are how it compounds.
 - **Worktree per task.** `claude -w <topic>` gives every parallel or
-  experimental line of work an isolated checkout (details and the optional
-  bare-repo layout: `.claude/rules/git-workflow.md`); `.worktreeinclude`
-  controls which gitignored files follow you into a new worktree.
+  experimental line of work an isolated checkout — see "Worktrees" below.
 - **Proactive commits are a deliberate choice.** The `checkpoint` skill is
   model-invocable by design; the safety valve is that `git push` sits in the
   settings `ask` list. Don't blanket-allow push if you want that gate.
@@ -119,6 +120,41 @@ session, not in this repo — teach them to yourself and your collaborators:
 - **Headless/CI**: `claude -p "<prompt>" --allowedTools ...` for scripted or CI
   usage once the interactive workflow is stable (`--permission-mode dontAsk`
   for locked-down CI).
+
+## Worktrees (parallel sessions)
+
+- `claude --worktree <name>` (or `claude -w <name>`) creates an isolated
+  worktree at `.claude/worktrees/<name>/` on branch `worktree-<name>` and
+  starts the session there; omit the name for an auto-generated one. Clean
+  exits auto-remove the worktree and branch; dirty exits prompt keep-or-remove.
+- New worktrees branch from origin's default HEAD; set
+  `"worktree": {"baseRef": "head"}` in settings to branch from the local HEAD
+  instead. `claude --worktree "#1234"` branches from a PR.
+- `.worktreeinclude` (repo root, gitignore syntax) lists gitignored files
+  (`.env`, local config) that get copied into each new worktree so it runs out
+  of the box.
+- Subagents can set `isolation: worktree` to run in a disposable worktree;
+  deliberately NOT set on `diff-reviewer`/`result-verifier`, which must see the
+  current working tree.
+- Manual fallback (non-Claude tooling): `git worktree add ../<repo>-<topic> -b
+  <topic>`; finish with `git worktree remove` and `git branch -d <topic>`.
+
+### Optional: bare-repo layout (community pattern, not Anthropic-documented)
+
+No checkout is "the" checkout — every branch is a sibling worktree:
+
+```bash
+git clone --bare <url> <repo>/.bare
+echo "gitdir: ./.bare" > <repo>/.git
+cd <repo>
+git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" && git fetch
+git worktree add main        # then one worktree per long-lived branch
+```
+
+To convert an existing clone, re-clone into this layout and move the untracked
+state over (`.env`, `venv/`, `CLAUDE.local.md`, `.claude/settings.local.json`);
+do not attempt in-place surgery on `.git`. `claude -w` still works inside any
+worktree of this layout.
 
 ## The self-improvement contract
 
