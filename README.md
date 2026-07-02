@@ -28,13 +28,16 @@ Heidelberg 2026), and battle-tested in a CMS unfolding analysis.
 
 ```bash
 git clone https://github.com/SebPit/ClaudePath.git
-./ClaudePath/install.sh /path/to/your/project
+./ClaudePath/install.sh /path/to/your/project          # add --force to overwrite
 ```
 
-The installer copies `.claude/` (never overwriting existing files), creates
-`CLAUDE.md` from the template if absent, and appends the `.gitignore` block.
-Then edit the `<placeholders>` in `CLAUDE.md` and delete anything that does not
-apply — an unused instruction is context noise.
+The installer copies `.claude/` (never overwriting existing files; `--force`
+overwrites `.claude/` files and `CLAUDE.md` with the current template versions),
+creates `CLAUDE.md` from the template if absent, and appends the `.gitignore`
+block. Then edit the `<placeholders>` in `CLAUDE.md` and delete anything that
+does not apply — an unused instruction is context noise. The `.gitignore`
+secrets list and the `Read` deny list in `.claude/settings.json` name the same
+file set — keep them in sync when you extend either.
 
 ## What's inside
 
@@ -51,7 +54,7 @@ apply — an unused instruction is context noise.
 | `.claude/skills/checkpoint/` | Verify → reasonability check → commit → push | on demand |
 | `.claude/agents/result-verifier.md` | Skeptical scientific reviewer persona | delegated |
 | `.claude/agents/diff-reviewer.md` | Fresh-context diff review before merge | delegated |
-| `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists | every Bash call |
+| `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists (best-effort segment matching) | every Bash call |
 | `.claude/settings.json` | Safe permission allowlist + hook wiring | launch |
 | `.claude/memory/README.md` | Tracked cross-device memory pattern | reference |
 | `pre-commit-config.yaml.template` | black + ruff + pydoclint + darglint2 stack | installed per repo |
@@ -76,6 +79,13 @@ session, not in this repo — teach them to yourself and your collaborators:
   not describe as a one-sentence diff; approve or refine the plan before code
   changes. For big features: have Claude interview you, write a SPEC.md, then
   execute in a FRESH session.
+- **Interview over assumption.** When a request is ambiguous, Claude should ask
+  targeted clarifying questions (CLAUDE.md Rule 1) instead of guessing —
+  under-instructing is the most common failure mode, and unstated assumptions
+  are how it compounds.
+- **Proactive commits are a deliberate choice.** The `checkpoint` skill is
+  model-invocable by design; the safety valve is that `git push` sits in the
+  settings `ask` list. Don't blanket-allow push if you want that gate.
 - **Keep context clean.** `/clear` between unrelated tasks. After two failed
   corrections, restart with a better prompt instead of correcting a third time —
   a clean session with a better prompt beats a long session with accumulated

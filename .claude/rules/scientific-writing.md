@@ -1,5 +1,5 @@
 ---
-paths: ["**/*.tex"]
+paths: ["**/*.tex", "**/*.qmd", "**/*.rst"]
 ---
 
 # Scientific writing (papers, notes)

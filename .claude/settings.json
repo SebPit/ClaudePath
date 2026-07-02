@@ -8,11 +8,7 @@
       "Bash(git show:*)",
       "Bash(git ls-files:*)",
       "Bash(git worktree list:*)",
-      "Bash(ls:*)",
-      "Bash(grep:*)",
       "Bash(rg:*)",
-      "Bash(wc:*)",
-      "Bash(diff:*)",
       "Bash(black:*)",
       "Bash(ruff:*)",
       "Bash(pre-commit run:*)",
@@ -20,11 +16,15 @@
       "Bash(pdflatex:*)",
       "Bash(bibtex:*)"
     ],
+    "ask": [
+      "Bash(git push:*)"
+    ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./secrets/**)",
-      "Read(./**/*_secrets.py)"
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/secrets/**)",
+      "Read(**/secrets.py)",
+      "Read(**/*_secrets.py)"
     ]
   },
   "hooks": {

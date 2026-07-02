@@ -9,10 +9,11 @@ A result is not "the numbers came out" - it is "the numbers, the code that made
 them, and the sentence interpreting them all survived independent attack".
 
 ## The three standard lenses (parallel subagents, fresh context each)
-Use the Workflow tool if available (schema-forced verdicts), otherwise parallel
-Agent calls with the `result-verifier` agent. Each gets the full factual context
-(design, numbers, file paths) and ONE lens; phrase your interpretation as
-"PROPOSED - attack this", never as fact.
+Dispatch parallel subagents using the `result-verifier` agent, one lens each,
+fresh context each (if the harness offers a schema-forced orchestration tool,
+prefer it). Each gets the full factual context (design, numbers, file paths)
+and ONE lens; phrase your interpretation as "PROPOSED - attack this", never as
+fact.
 
 1. **Code audit** - read the producing script end-to-end against the production
    code path it mimics. Verify seeds, axis reductions, data splits (held-out

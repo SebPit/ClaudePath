@@ -1,16 +1,24 @@
 # Project memory (Claude Code) - cross-device pattern
 
 Claude Code's auto memory lives at a machine-local path
-(`~/.claude/projects/<slug>/memory/`, slug = absolute repo path with `/` -> `-`).
-To make it survive across machines, track this folder in the repo and symlink the
+(`~/.claude/projects/<slug>/memory/`, slug = absolute repo path with `/` -> `-`,
+so it STARTS with a dash, e.g. `-home-you-Programming-myrepo`). To make it
+survive across machines, track this folder in the repo and symlink the
 machine-local path onto it:
 
 ```bash
 SLUG=$(pwd | sed 's#/#-#g')
-mkdir -p ~/.claude/projects
-ln -sfn "$(pwd)/.claude/memory" ~/.claude/projects/"$SLUG"/memory
+mkdir -p ~/.claude/projects/"$SLUG"
+M=~/.claude/projects/"$SLUG"/memory
+if [ -d "$M" ] && [ ! -L "$M" ]; then     # machine already has real memory:
+  cp -a "$M"/. .claude/memory/            #   migrate it into the repo copy
+  mv "$M" "$M.pre-symlink.bak"            #   keep a backup, never delete
+fi
+ln -sfn "$(pwd)/.claude/memory" "$M"
 ```
 
+After migrating an existing memory, review `git diff .claude/memory` before
+committing (the copy overwrites repo files with the machine-local versions).
 After the symlink, memory edits are written here and committed/pushed with the
 repo. Conventions:
 

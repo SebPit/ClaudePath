@@ -1,6 +1,9 @@
 # Pre-commit hooks for scientific Python repos (copy to .pre-commit-config.yaml).
 # Install once per clone:  pip install pre-commit && pre-commit install
-# Docstring style is Google everywhere (ruff pydocstyle convention + darglint2 -s google).
+# Docstring style is Google everywhere: pydoclint --style google, darglint2 -s google,
+# and for ruff's docstring checks add to pyproject.toml:
+#   [tool.ruff.lint.pydocstyle]
+#   convention = "google"
 repos:
   # Format Python code consistently.
   - repo: https://github.com/psf/black
@@ -21,6 +24,7 @@ repos:
       - id: pydoclint
         name: pydoclint
         entry: pydoclint
+        args: [--style, google]
         language: python
         types: [python]
         additional_dependencies: ["pydoclint"]

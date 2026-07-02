@@ -1,10 +1,12 @@
-# Learned mistakes (self-improving, append-only until pruned)
+# Learned mistakes (self-improving)
 
-Whenever Claude makes a conceptual mistake in this project - a wrong assumption
-about the science, the data layout, a tool's behavior, or the task itself (not a
-mere typo) - append a numbered rule here stating the CORRECT understanding, in
-actionable form. Merge duplicates and retire reliably-internalized rules during
-occasional cleanup passes; a one-off glitch is not a rule.
+THE canonical contract (CLAUDE.md Rule 2 and the README point here): whenever
+Claude makes a CONCEPTUAL mistake - a wrong assumption about the science, the
+data layout, a tool's behavior, or the task itself - append a numbered rule
+stating the correct understanding, in actionable form, on FIRST occurrence.
+A typo or one-off execution glitch is not a rule; a wrong mental model is.
+When the list passes ~25 entries, merge duplicates and retire rules the model
+demonstrably follows unprompted.
 
 Seed rules that have proven general across scientific ML projects:
 
@@ -17,5 +19,9 @@ Seed rules that have proven general across scientific ML projects:
    the pooled count guarantees "significant" at large N - the verdict is baked
    into the design. Check the verdict survives rescaling N, and whether the tuned
    quantity cancels in the quoted ratio.
+3. **Wrap periodic observables before histogramming.** Angles live on [-pi, pi):
+   map values via `mod(x + pi, 2pi) - pi` and use fixed full-range edges, never
+   data-percentile edges that cut through a boundary peak - unwrapped model
+   output silently loses mass past the edge and fakes a deficit in the outer bins.
 
 <!-- Append project-specific rules below. -->
