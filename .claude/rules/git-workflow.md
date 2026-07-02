@@ -12,3 +12,10 @@
   diff before merging back. Never experiment directly on `main`.
 - Never rewrite pushed history on shared branches; PRs for anything a
   collaborator relies on.
+
+## Worktrees (parallel sessions - Anthropic's multi-Claude pattern)
+- `git worktree add ../<repo>-<topic> -b <topic>` creates a second full checkout
+  sharing the same `.git`; run a separate Claude session inside it so parallel
+  edits never collide (the harness's built-in worktree tool does the same).
+- Finish: review the diff, merge or PR, then `git worktree remove ../<repo>-<topic>`
+  and `git branch -d <topic>`; `git worktree list` shows what is active.

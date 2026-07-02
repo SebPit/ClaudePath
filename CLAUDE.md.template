@@ -18,6 +18,8 @@
   before writing them down), `checkpoint` (verify + commit + push).
 - `.claude/rules/learned-mistakes.md` holds the self-improving rule list and
   its contract - see Rule 2.
+- Housekeeping: run `memory-prune` when the memory index grows stale; the user
+  runs `/usage-review` periodically for prompting-habit coaching.
 
 ## Rules
 

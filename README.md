@@ -1,9 +1,9 @@
 # ClaudePath
 
 A reusable `.claude/` setup for scientific (HEP/ML) research repositories.
-Grounded in [Anthropic's Claude Code best practices](https://code.claude.com/docs/en/best-practices)
-and D. Schiller, *Agentification — Agents, Done Right* (AIPHY Summer School,
-Heidelberg 2026), and battle-tested in a CMS unfolding analysis.
+Grounded in [Anthropic's official Claude Code documentation](https://code.claude.com/docs/en/best-practices)
+(best practices, memory, skills, subagents, hooks, settings) and battle-tested
+in a CMS unfolding analysis.
 
 ## Design principles
 
@@ -52,6 +52,9 @@ file set — keep them in sync when you extend either.
 | `.claude/skills/science-plots/` | Publication plotting conventions | on demand |
 | `.claude/skills/red-team-result/` | Adversarial verification of results | on demand |
 | `.claude/skills/checkpoint/` | Verify → reasonability check → commit → push | on demand |
+| `.claude/skills/memory-prune/` | Grow-and-prune pass: old context out of the always-loaded index | on demand |
+| `.claude/skills/usage-review/` | Prompt-habit coach report via `usage-coach` | `/usage-review` (user-run) |
+| `.claude/agents/usage-coach.md` | Reviews recent prompts vs Anthropic practice | delegated |
 | `.claude/agents/result-verifier.md` | Skeptical scientific reviewer persona | delegated |
 | `.claude/agents/diff-reviewer.md` | Fresh-context diff review before merge | delegated |
 | `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists (best-effort segment matching) | every Bash call |
