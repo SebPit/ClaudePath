@@ -26,7 +26,8 @@ defend.
 
 ## 3. Commit + push
 - Stage the coherent unit only (no drive-by files); secrets scan anything under
-  `.claude/memory/` or config files.
+  `.claude/memory/` or config files. The diff removes what it supersedes - no
+  commented-out blocks or orphaned old versions left behind.
 - Substantial or multi-file diff: dispatch `diff-reviewer` (fresh context)
   before committing; if the diff touches hot paths (training steps, event
   loops, large-array pipelines), dispatch `perf-reviewer` too. Fix or

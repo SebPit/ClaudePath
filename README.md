@@ -68,6 +68,7 @@ design principle 1 before committing.
 | `.claude/agents/diff-reviewer.md` | Fresh-context diff review before merge | delegated |
 | `.claude/agents/perf-reviewer.md` | Efficiency review: GPU sync stalls, vectorization, O(N²), memory leaks | delegated |
 | `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists (best-effort segment matching) | every Bash call |
+| `.claude/hooks/session_reminders.sh` | Nudges session-notes / memory-prune only when due | session start |
 | `.claude/settings.json` | Safe permission allowlist + hook wiring | launch |
 | `.claude/memory/README.md` | Tracked cross-device memory pattern | reference |
 | `pre-commit-config.yaml.template` | black + ruff + pydoclint + darglint2 stack | installed per repo |

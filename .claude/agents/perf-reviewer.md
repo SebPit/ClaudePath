@@ -33,6 +33,12 @@ Hunt for these classes:
 - Memory-shaped slowness: accumulating full arrays where streaming suffices;
   float64 where float32 is enough.
 
+These classes are the common offenders, not the whole scope: anything whose
+cost grows faster than the data, repeats work a cache/hoist would kill, or
+dominates a profile is in scope. When unsure whether something is hot,
+measure (`cProfile`/`py-spy` for CPU, `torch.profiler` for GPU) instead of
+guessing.
+
 Method: read the diff or named files, then enough surrounding code to know
 what is actually hot (loop trip counts, data sizes, call sites). GPU timing
 needs a synchronized measurement (`torch.cuda.Event`, `torch.profiler`) -

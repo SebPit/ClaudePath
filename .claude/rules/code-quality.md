@@ -24,3 +24,8 @@ paths: ["**/*.py", "**/*.ipynb"]
 - Notebooks: strip outputs before commit (nbstripout hook); restart-and-run-all
   before citing a notebook's results; promote reusable logic to a module
   instead of copy-pasting between notebooks.
+- Dead code is DELETED, not kept around - git history is the archive. When
+  replacing a function/script/config, remove the superseded version and its
+  call sites in the same commit; no commented-out blocks, no `_old`/`_v2`
+  parallel copies, no "just in case" branches. ruff's F rules catch unused
+  imports/variables; superseded files and functions are on you.
