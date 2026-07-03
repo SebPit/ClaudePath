@@ -66,6 +66,7 @@ design principle 1 before committing.
 | `.claude/agents/usage-coach.md` | Reviews recent prompts vs Anthropic practice | delegated |
 | `.claude/agents/result-verifier.md` | Skeptical scientific reviewer persona | delegated |
 | `.claude/agents/diff-reviewer.md` | Fresh-context diff review before merge | delegated |
+| `.claude/agents/perf-reviewer.md` | Efficiency review: GPU sync stalls, vectorization, O(N²), memory leaks | delegated |
 | `.claude/hooks/guard_project_python.sh` | Blocks bare `python` when `./venv` exists (best-effort segment matching) | every Bash call |
 | `.claude/settings.json` | Safe permission allowlist + hook wiring | launch |
 | `.claude/memory/README.md` | Tracked cross-device memory pattern | reference |
@@ -109,8 +110,8 @@ session, not in this repo — teach them to yourself and your collaborators:
   a clean session with a better prompt beats a long session with accumulated
   corrections.
 - **Verification ladder.** In-prompt check → deterministic hook gate →
-  fresh-context reviewer subagent (`diff-reviewer`, `result-verifier`). Have
-  Claude show evidence, not assert success.
+  fresh-context reviewer subagent (`diff-reviewer`, `perf-reviewer`,
+  `result-verifier`). Have Claude show evidence, not assert success.
 - **Personal overrides** go in `CLAUDE.local.md` (gitignored) and
   `.claude/settings.local.json`, never in the shared files.
 - **Permission posture.** Prefer `auto` mode (background classifier checks) over
