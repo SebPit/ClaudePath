@@ -55,10 +55,11 @@ design principle 1 before committing.
 | `CLAUDE.md.template` | Lean map + core rules, with `<placeholders>` | every session |
 | `.claude/rules/code-quality.md` | Clarity/efficiency constraints | launch |
 | `.claude/rules/git-workflow.md` | Commit/push cadence, worktree-first constraints | launch |
-| `.claude/rules/scientific-writing.md` | Notation discipline for papers | when editing `**/*.tex` |
+| `.claude/rules/scientific-writing.md` | Notation discipline for papers; points to the writing-style skill | when editing `**/*.tex` |
 | `.claude/rules/learned-mistakes.md` | Self-improving numbered rule list | launch |
 | `.claude/skills/session-notes/` | NOTES.md handoff between sessions | on demand |
 | `.claude/skills/science-plots/` | Publication plotting conventions | on demand |
+| `.claude/skills/paper-writing-style/` | The group's writing style for LaTeX paper and lecture-note text | on demand |
 | `.claude/skills/red-team-result/` | Adversarial verification of results | on demand |
 | `.claude/skills/checkpoint/` | Verify → reasonability check → commit → push | on demand |
 | `.claude/skills/memory-prune/` | Grow-and-prune pass: old context out of the always-loaded index | on demand |
